@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - CIICCTE</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background: #ffffff;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            
+        }
+
+        .logo {
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            height: 60px;
+        }
+
+.titulo {
+    color: #193972;
+    font-size: 52px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    position: relative;
+}
+
+.titulo::after {
+    content: "";
+    width: 80px;
+    height: 4px;
+    background-color: #193972;
+    display: block;
+    margin: 12px auto 0;
+    border-radius: 2px;
+}
+
+.btn {
+    display: block;
+    background-color: #193972;
+    color: white;
+    text-align: center;
+    padding: 72px;
+    margin-top: 20px;
+    border-radius: 12px;
+    font-size: 32px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+    background-color: #81308D; /* Morado CIICTE */
+    transform: scale(1.05);
+}
+.btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+        footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #888;
+        }
+   @media (max-width: 768px) {
+
+    /* Quitar centrado */
+    body {
+        display: block;
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* Contenedor ocupa TODA la pantalla */
+    .login-container {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Ocultar logo y título si quieres más espacio (opcional) */
+    .logo,
+    .titulo {
+        padding: 20px;
+    }
+
+    /* BOTONES EN PANTALLA COMPLETA */
+    .btn {
+        flex: 1;
+        width: calc(100% - 32px);
+        margin: 16px;
+        border-radius: 20px;
+        font-size: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <img src="logoCIICCTE.jpg" alt="Logo CIICTE">
+        </div>
+
+        <div class="titulo">Inventario</div>
+
+        <a href="RegistroMaterial.html" class="btn">
+            Retirar Material
+        </a>
+
+        <a href="AccesoInventario.php" class="btn">
+            Inventario / Registros
+        </a>
+    </div>
+</body>
+</html>

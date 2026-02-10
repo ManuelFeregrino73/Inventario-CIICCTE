@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador QR</title>
+  <style>
+    :root {
+      --azul: #193972;
+      --blanco: #ffffff;
+      --gris-claro: #f4f4f4;
+      --gris-oscuro: #555;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--gris-claro);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background-color: var(--blanco);
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 3px solid var(--azul);
+      padding-bottom: 15px;
+    }
+
+    .top-bar img {
+      height: 60px;
+    }
+
+    h2 {
+      color: var(--azul);
+      margin: 0;
+    }
+
+    form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: var(--gris-oscuro);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    button {
+    background-color: #193972;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    button:hover {
+       background-color: #81308D;
+    transform: scale(1.05);
+    }
+button:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+    .acciones {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .acciones button {
+      margin-left: 10px;
+    }
+
+    #formulario label {
+      display: block;
+      padding: 10px 0;
+      border-bottom: 3px solid #193972;
+    }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .top-bar h2 {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h2>Generar Código QR</h2>
+    </div>
+    <form method="GET" action="qr_generator.php" id="formulario" autocomplete="off">
+
+
+
+        <label>Nombre del Material:</label>
+        <input type="text" name="material" style="text-transform: uppercase;">
+      
+      
+      <div class="acciones">
+        <button type="submit">Generar QR</button>
+
+      </div>
+         
+    </form>
+  </div>
+<div style="margin-left: 1150px; "> 
+  <a href="RegistrosTabla.php">
+    <button style="background-color: solid #193972; color: white; width: 180px;">Volver</button>
+  </a>
+</div>
+
+
+</body>
+</html>

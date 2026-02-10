@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>RegistroMaterial</title>
+  <style>
+    :root {
+      --azul: #193972;
+      --blanco: #ffffff;
+      --gris-claro: #f4f4f4;
+      --gris-oscuro: #555;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--gris-claro);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background-color: var(--blanco);
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid var(--azul);
+      padding-bottom: 15px;
+    }
+    .top-bar img {
+      height: 60px;
+    }
+
+    h2 {
+      color: var(--azul);
+      margin: 0;
+    }
+
+    form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: var(--gris-oscuro);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: var(--azul);
+      color: var(--blanco);
+      border: none;
+      padding: 12px 25px;
+      font-weight: bold;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+          transition: 
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      margin-top: 30px;
+      
+    }
+    button:hover {
+    background-color: #81308D;
+    transform: scale(1.05);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+button:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+  .acciones {
+    display: flex;
+    justify-content: left;
+    margin-top: 20px;
+    
+  }
+
+  .acciones button {
+    margin-left: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+  }
+        
+    #formulario label {
+    display: block;
+    padding: 10px 0;
+    border-bottom: 3px solid #193972;
+  }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .top-bar h2 {
+        margin-bottom: 10px;
+      }
+    }
+    @media (max-width: 600px) {
+  body {
+    font-size: 18px;
+  }
+
+  h2 {
+    font-size: 30px;
+    text-align: center;
+  }
+
+  input, select, button {
+    font-size: 18px;
+    padding: 14px;
+  }
+
+  .container {
+    padding: 20px;
+    margin: 20px 10px;
+  }
+
+  .acciones {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .acciones button {
+    width: 100%;
+    font-size: 18px;
+    padding: 14px;
+  }
+
+  #btn-escanear-operador,
+  #btn-escanear-unidad,
+  #btn-escanear-caja {
+    font-size: 18px;
+    padding: 12px 16px;
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  #visorQROperador,
+  #visorQRUnidad,
+  #visorQRCaja {
+    aspect-ratio: 4/3;
+    width: 100%;
+    height: auto;
+  }
+}
+  </style>
+
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js")
+          .then(() => console.log("✅ Service Worker registrado"))
+          .catch(err => console.error("❌ Error al registrar SW:", err));
+      });
+    }
+  </script>
+
+<script>
+  function guardarOffline(data) {
+    let registros = JSON.parse(localStorage.getItem("registrosOffline")) || [];
+    registros.push(data);
+    localStorage.setItem("registrosOffline", JSON.stringify(registros));
+    alert("⚠️ Sin conexión. Registro guardado localmente.");
+  }
+  
+function sincronizarRegistros() {
+  const registros = JSON.parse(localStorage.getItem("registrosOffline")) || [];
+  if (registros.length === 0) return;
+
+  for (let i = registros.length - 1; i >= 0; i--) {
+    const registro = registros[i];
+
+    const formData = new FormData();
+    for (let key in registro) {
+      formData.append(key, registro[key]);
+    }
+
+    fetch("guardar_registro.php", {
+      method: "POST",
+      body: formData
+    })
+    .then(response => response.text())
+    .then(resp => {
+      let json;
+      try {
+        json = JSON.parse(resp);
+      } catch (e) {
+        console.error("❌ La respuesta no es JSON válido:", resp);
+        return;
+      }
+
+      if (json.status === "ok") {
+        registros.splice(i, 1); // ✅ seguro
+        localStorage.setItem("registrosOffline", JSON.stringify(registros));
+        console.log("✅ Registro sincronizado correctamente.");
+      } else {
+        console.warn("⚠️ No se insertó el registro offline:", json.mensaje);
+      }
+    })
+    .catch(err => console.error("❌ Error al sincronizar:", err));
+  }
+}
+  
+ 
+  window.addEventListener("online", sincronizarRegistros);
+  document.addEventListener("DOMContentLoaded", sincronizarRegistros);
+  
+  
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("formulario");
+  if (!form) return;
+
+});
+  </script>
+
+</head>
+<body>
+    <div class="container">
+      <div class="top-bar">
+        <img src="logoCIICCTE.jpg" alt="Logo CIICCTE">
+        <br>
+        <h2>Registro de toma de material</h2>
+      </div>
+
+
+      <form id="formulario" autocomplete="off">
+        <label>Fecha:<input type="date" name="fecha" required></label>
+  
+        <label>Expediente:
+          <input type="text" id="expediente" name="expediente" required>
+        </label>
+          
+        <label>Nombre:
+          <input type="text" id="nombre" name="nombre"required>
+        </label>
+          
+        <label>Material:
+          <input type="text" id="material" name="material" required>
+        </label>
+
+        <div style="text-align: left; margin-top: 10px; width: 100%;">
+          <button  id="btn-escanear-material" type="button">Escanear QR Material</button>
+        </div>
+
+        <div id="visorQRMaterial" style="display: none; width: 100%; max-width: 600px; aspect-ratio: 4/3; border: 2px dashed gray; margin: 20px auto;"></div>
+
+
+        <div id="visorQR" style="
+          display: none;
+          width: 100%;
+          max-width: 600px;
+          aspect-ratio: 4/3;
+          border: 2px dashed gray;
+          margin: 20px auto;"></div>
+
+
+
+          <label>Responsable:
+            <input type="text" name="responsable" id="responsable" required>
+          </label>
+  
+
+        <label>Proyecto:<input type="text"  id = "proyecto" name = "proyecto" required></label>
+
+
+        <label>Estado: 
+          <select name="estado" id="estado" required>
+            <option value="" disabled selected>Opciones</option>
+            <option value="En uso">En uso</option>
+            <option value="Devolucion">Devolucion</option>
+            <option value="En mantenimiento">En mantenimiento</option>
+
+          </select>
+        </label>
+        <div class="acciones" >
+          <button type="submit">Agregar Registro</button>
+          
+        </div>
+        
+      </form>
+      <form action="Inicio.html" method="post">
+            <button type="submit" style="background-color: #555; color: white; width: 100%;">Regresar</button>
+        </form>
+    </div>
+
+
+
+
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("formulario");
+  if (!form) return;
+
+ 
+  form.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const inputs = form.querySelectorAll("input, select, textarea");
+  inputs.forEach(input => {
+    if (input.value.trim() === "") {
+      input.value = "NA";
+    }
+  });
+
+  const plainData = Object.fromEntries(new FormData(form).entries()); 
+  const formData = new FormData(form);
+
+  if (navigator.onLine) {
+    fetch("guardar_registro.php", {
+      method: "POST",
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === "ok") {
+        alert("✅ " + data.mensaje);
+        form.reset();
+      } else {
+        alert("❌ " + data.mensaje);
+      }
+    })
+    .catch(err => {
+      console.error("❌ Error de red. Guardando offline...", err);
+      guardarOffline(plainData); // ✅ usar la copia válida
+    });
+
+  } else {
+    guardarOffline(plainData);
+  }
+});
+});
+
+</script>
+
+
+<script src="html5-qrcode.min.js" type="text/javascript"></script>
+<script>
+function iniciarEscaneoQR(botonId, visorId) {
+  const boton = document.getElementById(botonId);
+  const visor = document.getElementById(visorId);
+
+  if (!boton || !visor) return;
+
+  let qrReader;
+
+  boton.addEventListener("click", () => {
+    if (!Html5Qrcode.getCameras) {
+      alert("❌ Tu navegador no permite acceder a la cámara.");
+      return;
+    }
+
+    boton.disabled = true;
+    visor.innerHTML = "";
+    visor.style.display = "block";
+
+    qrReader = new Html5Qrcode(visorId);
+
+    qrReader.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 750, height: 750 } },
+      (decodedText) => {
+        try {
+          const datos = JSON.parse(decodedText);
+          const setValue = (selector, value) => {
+            const el = document.querySelector(selector);
+            if (el) el.value = value;
+          };
+
+
+          document.querySelector('#material').value = datos.material;
+
+
+          alert("✅ Datos del QR cargados");
+
+          qrReader.stop().then(() => {
+            visor.innerHTML = "";
+            visor.style.display = "none";
+            boton.disabled = false;
+          });
+
+        } catch (e) {
+          alert("❌ El contenido del QR no es un JSON válido.");
+          console.error(e);
+        }
+      },
+      (error) => {
+        console.warn("Esperando QR...", error);
+      }
+    ).catch(err => {
+      alert("❌ No se pudo iniciar el lector: " + err.message);
+      boton.disabled = false;
+    });
+  });
+}
+
+// Iniciar lectores para unidad y caja
+iniciarEscaneoQR("btn-escanear-material", "visorQRMaterial");
+
+</script>
+
+</body>
+</html>

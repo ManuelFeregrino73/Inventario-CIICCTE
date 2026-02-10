@@ -1,0 +1,16 @@
+{
+    "name": "Registro Uso Material",
+    "short_name": "Inventario",
+    "start_url": "RegistroMaterial.html",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#193972",
+    "icons": [
+      {
+        "src": "logoCIICCTE.jpg",
+        "sizes": "192x192",
+        "type": "image/jpeg"
+      }
+    ]
+  }
+  
